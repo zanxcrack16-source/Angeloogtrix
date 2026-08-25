@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AngeloTrixOg — Cuentas verificadas</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+  :root{
+    --bg: #0F1115;
+    --surface: #171A21;
+    --surface-2: #1E222B;
+    --border: #2A2E38;
+    --text: #F1F0EC;
+    --muted: #8B8F99;
+    --gold: #D4A544;
+    --gold-dim: #7A6533;
+    --verified: #4ADE80;
+    --danger: #E05252;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter', sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .mono{font-family:'JetBrains Mono', monospace;}
+  h1,h2,h3{font-family:'Fraunces', serif; font-weight:600; letter-spacing:-0.01em;}
+
+  a{color:inherit;}
+  button{font-family:inherit; cursor:pointer;}
+
+  /* Header */
+  header{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:18px 20px; border-bottom:1px solid var(--border);
+    position:sticky; top:0; background:rgba(15,17,21,0.92); backdrop-filter:blur(8px);
+    z-index:20;
+  }
+  .brand{display:flex; align-items:center; gap:10px;}
+  .brand-mark{
+    width:30px; height:30px; border:1.5px solid var(--gold); border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Fraunces', serif; font-weight:700; font-size:14px; color:var(--gold);
+  }
+  .brand-name{font-family:'Fraunces', serif; font-weight:600; font-size:17px;}
+  .admin-btn{
+    background:none; border:1px solid var(--border); color:var(--muted);
+    padding:8px 14px; border-radius:20px; font-size:12px; letter-spacing:0.02em;
+  }
+  .admin-btn:hover{border-color:var(--gold); color:var(--gold);}
+
+  /* Hero */
+  .hero{padding:40px 20px 24px; border-bottom:1px solid var(--border);}
+  .hero-eyebrow{
+    font-family:'JetBrains Mono', monospace; font-size:11px; letter-spacing:0.14em;
+    color:var(--gold); text-transform:uppercase; margin-bottom:12px; display:block;
+  }
+  .hero h1{font-size:28px; line-height:1.15; max-width:520px; margin-bottom:12px;}
+  .hero p{color:var(--muted); font-size:14px; line-height:1.6; max-width:460px;}
+
+  /* Filters */
+  .filters{
+    display:flex; gap:8px; padding:16px 20px; overflow-x:auto;
+    border-bottom:1px solid var(--border);
+  }
+  .filter-chip{
+    flex-shrink:0; background:var(--surface); border:1px solid var(--border);
+    color:var(--muted); padding:7px 14px; border-radius:20px; font-size:12.5px;
+  }
+  .filter-chip.active{border-color:var(--gold); color:var(--gold); background:rgba(212,165,68,0.08);}
+
+  /* Grid */
+  .grid{
+    display:grid; grid-template-columns:1fr; gap:14px; padding:18px 20px 40px;
+  }
+  @media(min-width:640px){ .grid{grid-template-columns:repeat(2,1fr);} }
+  @media(min-width:980px){ .grid{grid-template-columns:repeat(3,1fr);} }
+
+  .card{
+    background:var(--surface); border:1px solid var(--border); border-radius:14px;
+    overflow:hidden; display:flex; flex-direction:column; transition:border-color .15s;
+  }
+  .card:hover{border-color:var(--gold-dim);}
+  .card-media{
+    height:140px; background:linear-gradient(135deg,#20242E,#12141A);
+    display:flex; align-items:center; justify-content:center; position:relative;
+    color:var(--border); font-size:11px;
+  }
+  .card-media img{width:100%; height:100%; object-fit:cover;}
+  .platform-tag{
+    position:absolute; top:10px; left:10px; background:rgba(15,17,21,0.85);
+    border:1px solid var(--border); padding:4px 9px; border-radius:6px;
+    font-size:10.5px; letter-spacing:0.06em; text-transform:uppercase; font-family:'JetBrains Mono', monospace;
+  }
+  .verified-tag{
+    position:absolute; top:10px; right:10px; background:rgba(74,222,128,0.12);
+    border:1px solid rgba(74,222,128,0.4); color:var(--verified);
+    padding:4px 9px; border-radius:6px; font-size:10px; letter-spacing:0.04em;
+  }
+  .card-body{padding:14px 16px 16px; display:flex; flex-direction:column; gap:10px; flex:1;}
+  .card-title{font-family:'Fraunces', serif; font-size:16px; font-weight:600;}
+  .card-niche{color:var(--muted); font-size:12px;}
+  .card-stats{display:flex; gap:16px; font-family:'JetBrains Mono', monospace; font-size:12.5px;}
+  .stat-num{color:var(--text); display:block; font-size:14px;}
+  .stat-label{color:var(--muted); font-size:10px; text-transform:uppercase; letter-spacing:0.05em;}
+  .card-footer{
+    display:flex; align-items:center; justify-content:space-between;
+    margin-top:auto; padding-top:10px; border-top:1px solid var(--border);
+  }
+  .price{font-family:'JetBrains Mono', monospace; font-size:16px; color:var(--gold);}
+  .view-btn{
+    background:var(--gold); color:#14120A; border:none; padding:8px 14px;
+    border-radius:8px; font-size:12.5px; font-weight:600;
+  }
+
+  .empty{
+    grid-column:1/-1; text-align:center; padding:60px 20px; color:var(--muted);
+  }
+
+  /* Modal shared */
+  .overlay{
+    position:fixed; inset:0; background:rgba(8,9,12,0.75); backdrop-filter:blur(3px);
+    display:none; align-items:flex-end; justify-content:center; z-index:50;
+  }
+  @media(min-width:640px){ .overlay{align-items:center;} }
+  .overlay.open{display:flex;}
+  .sheet{
+    background:var(--surface); border:1px solid var(--border); width:100%; max-width:520px;
+    max-height:88vh; overflow-y:auto; border-radius:18px 18px 0 0; padding:22px 20px 30px;
+  }
+  @media(min-width:640px){ .sheet{border-radius:16px; padding:26px;} }
+  .sheet-close{
+    float:right; background:none; border:none; color:var(--muted); font-size:22px; line-height:1;
+  }
+  .field{margin-bottom:14px;}
+  .field label{display:block; font-size:12px; color:var(--muted); margin-bottom:6px;}
+  .field input, .field select, .field textarea{
+    width:100%; background:var(--surface-2); border:1px solid var(--border); color:var(--text);
+    padding:10px 12px; border-radius:8px; font-size:14px; font-family:inherit;
+  }
+  .field textarea{min-height:80px; resize:vertical;}
+  .row2{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  .checkbox-row{display:flex; align-items:center; gap:8px; margin-bottom:14px;}
+  .checkbox-row input{width:auto;}
+
+  .btn-primary{
+    width:100%; background:var(--gold); color:#14120A; border:none; padding:13px;
+    border-radius:10px; font-weight:600; font-size:14px; margin-top:6px;
+  }
+  .btn-secondary{
+    width:100%; background:none; border:1px solid var(--border); color:var(--muted);
+    padding:12px; border-radius:10px; font-size:13px; margin-top:8px;
+  }
+  .btn-danger{
+    background:none; border:1px solid var(--danger); color:var(--danger);
+    padding:6px 10px; border-radius:6px; font-size:11.5px;
+  }
+
+  /* Detail sheet */
+  .detail-media{width:100%; height:180px; border-radius:12px; overflow:hidden; margin-bottom:16px; background:linear-gradient(135deg,#20242E,#12141A);}
+  .detail-media img{width:100%; height:100%; object-fit:cover;}
+  .detail-stats{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:16px 0;}
+  .detail-stat{background:var(--surface-2); border:1px solid var(--border); border-radius:10px; padding:12px;}
+  .detail-desc{color:var(--muted); font-size:13.5px; line-height:1.6; margin:16px 0;}
+
+  /* Admin list */
+  .admin-list-item{
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
+    padding:10px 0; border-bottom:1px solid var(--border); font-size:13px;
+  }
+  .note{
+    font-size:11.5px; color:var(--muted); background:var(--surface-2); border:1px solid var(--border);
+    padding:10px 12px; border-radius:8px; margin-bottom:16px; line-height:1.5;
+  }
+  .toast{
+    position:fixed; bottom:20px; left:50%; transform:translateX(-50%);
+    background:var(--surface-2); border:1px solid var(--gold); color:var(--text);
+    padding:10px 18px; border-radius:20px; font-size:13px; z-index:100; display:none;
+  }
+
+  /* Payment methods */
+  .payments-bar{
+    display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+    padding:14px 20px; border-bottom:1px solid var(--border); background:var(--surface);
+  }
+  .payments-label{
+    font-family:'JetBrains Mono', monospace; font-size:10.5px; letter-spacing:0.08em;
+    color:var(--muted); text-transform:uppercase; margin-right:2px;
+  }
+  .payment-badge{
+    display:flex; align-items:center; gap:6px; background:var(--surface-2);
+    border:1px solid var(--border); padding:6px 12px; border-radius:20px; font-size:12px;
+  }
+  .payment-dot{width:7px; height:7px; border-radius:50%; background:var(--gold);}
+  .detail-payments{
+    display:flex; flex-wrap:wrap; gap:8px; margin:14px 0;
+  }
+  footer{
+    padding:26px 20px 40px; border-top:1px solid var(--border); text-align:center;
+    color:var(--muted); font-size:12px; line-height:1.7;
+  }
+  footer .foot-brand{color:var(--gold); font-family:'Fraunces', serif; font-size:15px; margin-bottom:6px; display:block;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-mark">A</div>
+    <div class="brand-name">AngeloTrixOg</div>
+  </div>
+  <button class="admin-btn" onclick="openAdminGate()">Vender / Admin</button>
+</header>
+
+<section class="hero">
+  <span class="hero-eyebrow">Catálogo verificado</span>
+  <h1>Cuentas de YouTube, TikTok e Instagram con historial real.</h1>
+  <p>Cada cuenta incluye métricas verificadas, estado de monetización y método de entrega seguro. Explora el catálogo o contacta directamente.</p>
+</section>
+
+<div class="payments-bar">
+  <span class="payments-label">Pagos aceptados</span>
+  <span class="payment-badge"><span class="payment-dot"></span>Binance Pay</span>
+  <span class="payment-badge"><span class="payment-dot"></span>Airtm</span>
+  <span class="payment-badge"><span class="payment-dot"></span>Zinli</span>
+  <span class="payment-badge"><span class="payment-dot"></span>Criptomonedas</span>
+</div>
+
+<div class="filters" id="filters"></div>
+<div class="grid" id="grid"></div>
+
+<!-- Detail sheet -->
+<div class="overlay" id="detailOverlay">
+  <div class="sheet">
+    <button class="sheet-close" onclick="closeSheet('detailOverlay')">&times;</button>
+    <div id="detailContent"></div>
+  </div>
+</div>
+
+<!-- Admin gate -->
+<div class="overlay" id="gateOverlay">
+  <div class="sheet">
+    <button class="sheet-close" onclick="closeSheet('gateOverlay')">&times;</button>
+    <h3 style="margin-bottom:14px;">Acceso admin</h3>
+    <div class="note">Este código solo es un filtro básico visible en el código fuente. No uses contraseñas reales ni lo trates como seguridad real — ver notas al final del chat.</div>
+    <div class="field">
+      <label>Código de acceso</label>
+      <input type="password" id="gateInput" placeholder="Código">
+    </div>
+    <button class="btn-primary" onclick="checkGate()">Entrar</button>
+  </div>
+</div>
+
+<!-- Admin panel -->
+<div class="overlay" id="adminOverlay">
+  <div class="sheet">
+    <button class="sheet-close" onclick="closeSheet('adminOverlay')">&times;</button>
+    <h3 style="margin-bottom:16px;">Agregar cuenta</h3>
+    <div class="field">
+      <label>Título</label>
+      <input id="f-title" placeholder="Ej: Canal de gaming — 120K subs">
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label>Plataforma</label>
+        <select id="f-platform">
+          <option>YouTube</option>
+          <option>TikTok</option>
+          <option>Instagram</option>
+          <option>Facebook</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Nicho</label>
+        <input id="f-niche" placeholder="Gaming, belleza...">
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label>Seguidores</label>
+        <input id="f-subs" type="number" placeholder="120000">
+      </div>
+      <div class="field">
+        <label>Vistas mensuales</label>
+        <input id="f-views" type="number" placeholder="500000">
+      </div>
+    </div>
+    <div class="checkbox-row">
+      <input type="checkbox" id="f-monetized">
+      <label for="f-monetized" style="margin:0;">Cuenta monetizada</label>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label>Precio (USD)</label>
+        <input id="f-price" type="number" placeholder="450">
+      </div>
+      <div class="field">
+        <label>Antigüedad</label>
+        <input id="f-age" placeholder="Ej: 2 años">
+      </div>
+    </div>
+    <div class="field">
+      <label>Descripción</label>
+      <textarea id="f-desc" placeholder="Detalles de la cuenta, motivo de venta, método de entrega..."></textarea>
+    </div>
+    <div class="field">
+      <label>URL de imagen (opcional)</label>
+      <input id="f-image" placeholder="https://...">
+    </div>
+    <div class="field">
+      <label>Contacto de compra (link de WhatsApp, Telegram o email)</label>
+      <input id="f-contact" placeholder="https://wa.me/521234567890">
+    </div>
+    <button class="btn-primary" onclick="addListing()">Publicar cuenta</button>
+
+    <h3 style="margin:26px 0 10px; font-size:15px;">Cuentas publicadas</h3>
+    <div id="adminList"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<footer>
+  <span class="foot-brand">AngeloTrixOg</span>
+  Cuentas verificadas de YouTube, TikTok e Instagram.<br>
+  Pagos por Binance Pay, Airtm, Zinli y criptomonedas.
+</footer>
+
+<script>
+let listings = [];
+let activeFilter = 'Todas';
+let adminUnlocked = false;
+const ADMIN_CODE = "vault2026"; // cámbialo — ver nota de seguridad
+
+async function loadListings(){
+  try{
+    const res = await window.storage.get('listings', true);
+    listings = res ? JSON.parse(res.value) : [];
+  }catch(e){
+    listings = [];
+  }
+  render();
+}
+
+async function saveListings(){
+  try{
+    await window.storage.set('listings', JSON.stringify(listings), true);
+  }catch(e){
+    showToast('Error guardando. Intenta de nuevo.');
+  }
+}
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  setTimeout(()=> t.style.display='none', 2200);
+}
+
+function formatNum(n){
+  n = Number(n)||0;
+  if(n >= 1000000) return (n/1000000).toFixed(1).replace('.0','')+'M';
+  if(n >= 1000) return (n/1000).toFixed(1).replace('.0','')+'K';
+  return String(n);
+}
+
+function renderFilters(){
+  const platforms = ['Todas', ...new Set(listings.map(l=>l.platform))];
+  const el = document.getElementById('filters');
+  el.innerHTML = platforms.map(p =>
+    `<button class="filter-chip ${p===activeFilter?'active':''}" onclick="setFilter('${p}')">${p}</button>`
+  ).join('');
+}
+
+function setFilter(p){ activeFilter = p; render(); }
+
+function render(){
+  renderFilters();
+  const grid = document.getElementById('grid');
+  const filtered = activeFilter === 'Todas' ? listings : listings.filter(l=>l.platform===activeFilter);
+
+  if(filtered.length === 0){
+    grid.innerHTML = `<div class="empty">Todavía no hay cuentas publicadas${activeFilter!=='Todas' ? ' en '+activeFilter : ''}.<br>Usa "Vender / Admin" para agregar la primera.</div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map(l => `
+    <div class="card" onclick="openDetail('${l.id}')">
+      <div class="card-media">
+        ${l.imageUrl ? `<img src="${l.imageUrl}" alt="${l.title}">` : ''}
+        <span class="platform-tag">${l.platform}</span>
+        ${l.monetized ? '<span class="verified-tag">✓ Monetizada</span>' : ''}
+      </div>
+      <div class="card-body">
+        <div class="card-title">${l.title}</div>
+        <div class="card-niche">${l.niche || ''}</div>
+        <div class="card-stats">
+          <div><span class="stat-num mono">${formatNum(l.subscribers)}</span><span class="stat-label">Seguidores</span></div>
+          <div><span class="stat-num mono">${formatNum(l.monthlyViews)}</span><span class="stat-label">Vistas/mes</span></div>
+        </div>
+        <div class="card-footer">
+          <span class="price">$${Number(l.price||0).toLocaleString()}</span>
+          <button class="view-btn">Ver detalles</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function openDetail(id){
+  const l = listings.find(x=>x.id===id);
+  if(!l) return;
+  document.getElementById('detailContent').innerHTML = `
+    <div class="detail-media">${l.imageUrl ? `<img src="${l.imageUrl}">` : ''}</div>
+    <span class="platform-tag" style="position:static; display:inline-block; margin-bottom:8px;">${l.platform}</span>
+    <h2 style="font-size:20px; margin-bottom:4px;">${l.title}</h2>
+    <div style="color:var(--muted); font-size:13px; margin-bottom:6px;">${l.niche||''} · ${l.age||'antigüedad no especificada'}</div>
+    <div class="detail-stats">
+      <div class="detail-stat"><span class="stat-num mono">${formatNum(l.subscribers)}</span><span class="stat-label">Seguidores</span></div>
+      <div class="detail-stat"><span class="stat-num mono">${formatNum(l.monthlyViews)}</span><span class="stat-label">Vistas/mes</span></div>
+      <div class="detail-stat"><span class="stat-num mono">${l.monetized?'Sí':'No'}</span><span class="stat-label">Monetizada</span></div>
+      <div class="detail-stat"><span class="stat-num mono">$${Number(l.price||0).toLocaleString()}</span><span class="stat-label">Precio</span></div>
+    </div>
+    <div class="detail-desc">${l.description || 'Sin descripción adicional.'}</div>
+    <div class="payments-label" style="margin-bottom:8px; display:block;">Métodos de pago aceptados</div>
+    <div class="detail-payments">
+      <span class="payment-badge"><span class="payment-dot"></span>Binance Pay</span>
+      <span class="payment-badge"><span class="payment-dot"></span>Airtm</span>
+      <span class="payment-badge"><span class="payment-dot"></span>Zinli</span>
+      <span class="payment-badge"><span class="payment-dot"></span>Criptomonedas</span>
+    </div>
+    ${l.contactLink ? `<a href="${l.contactLink}" target="_blank"><button class="btn-primary">Contactar para comprar</button></a>` : '<div class="note">Esta cuenta aún no tiene contacto de compra configurado.</div>'}
+  `;
+  document.getElementById('detailOverlay').classList.add('open');
+}
+
+function closeSheet(id){ document.getElementById(id).classList.remove('open'); }
+
+function openAdminGate(){
+  if(adminUnlocked){ renderAdminList(); document.getElementById('adminOverlay').classList.add('open'); }
+  else{ document.getElementById('gateOverlay').classList.add('open'); }
+}
+
+function checkGate(){
+  const val = document.getElementById('gateInput').value;
+  if(val === ADMIN_CODE){
+    adminUnlocked = true;
+    closeSheet('gateOverlay');
+    renderAdminList();
+    document.getElementById('adminOverlay').classList.add('open');
+  }else{
+    showToast('Código incorrecto');
+  }
+}
+
+async function addListing(){
+  const title = document.getElementById('f-title').value.trim();
+  const price = document.getElementById('f-price').value;
+  if(!title || !price){ showToast('Falta título o precio'); return; }
+
+  const listing = {
+    id: Date.now().toString(),
+    title,
+    platform: document.getElementById('f-platform').value,
+    niche: document.getElementById('f-niche').value.trim(),
+    subscribers: document.getElementById('f-subs').value,
+    monthlyViews: document.getElementById('f-views').value,
+    monetized: document.getElementById('f-monetized').checked,
+    price,
+    age: document.getElementById('f-age').value.trim(),
+    description: document.getElementById('f-desc').value.trim(),
+    imageUrl: document.getElementById('f-image').value.trim(),
+    contactLink: document.getElementById('f-contact').value.trim(),
+  };
+
+  listings.unshift(listing);
+  await saveListings();
+  render();
+  renderAdminList();
+  showToast('Cuenta publicada');
+
+  ['f-title','f-niche','f-subs','f-views','f-price','f-age','f-desc','f-image','f-contact'].forEach(id=>{
+    document.getElementById(id).value = '';
+  });
+  document.getElementById('f-monetized').checked = false;
+}
+
+async function deleteListing(id){
+  listings = listings.filter(l=>l.id!==id);
+  await saveListings();
+  render();
+  renderAdminList();
+  showToast('Cuenta eliminada');
+}
+
+function renderAdminList(){
+  const el = document.getElementById('adminList');
+  if(listings.length === 0){
+    el.innerHTML = '<div class="note">Aún no hay cuentas publicadas.</div>';
+    return;
+  }
+  el.innerHTML = listings.map(l => `
+    <div class="admin-list-item">
+      <span>${l.title} — $${Number(l.price||0).toLocaleString()}</span>
+      <button class="btn-danger" onclick="deleteListing('${l.id}')">Eliminar</button>
+    </div>
+  `).join('');
+}
+
+loadListings();
+</script>
+
+</body>
+</html>
